@@ -1,0 +1,26 @@
+{
+  "$schema": "./schema/catalog.schema.json",
+  "catalog_version": 1,
+  "updated": "2026-12-11",
+  "bundles": [
+    {
+      "id": "animals-of-the-world",
+      "title": "Animals of the World",
+      "description": "Mammals, birds, reptiles, fish and insects from every continent, with photos and sounds.",
+      "version": "1.0.0",
+      "min_app_version": "1.0.0",
+      "age_bands": [
+        "4-6",
+        "7-9",
+        "10-12",
+        "13+"
+      ],
+      "languages": [
+        "en"
+      ],
+      "size_bytes": 0,
+      "sha256": "",
+      "download_url": "https://github.com/preethamshenoy-ai/encyclopaedia-2027-bundles/releases/download/animals-of-the-world-v1.0.0/animals-of-the-world-1.0.0.e27b"
+    }
+  ]
+}

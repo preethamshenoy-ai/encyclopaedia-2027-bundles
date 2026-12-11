@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "article.schema.json",
+  "title": "Encyclopaedia 2027 article",
+  "type": "object",
+  "required": ["id", "title", "category", "levels"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "title": { "type": "string" },
+    "category": { "type": "string" },
+    "keywords": { "type": "array", "items": { "type": "string" } },
+    "related": { "type": "array", "description": "Ids of related articles, in any installed bundle.", "items": { "type": "string" } },
+    "hero_image": { "$ref": "#/$defs/media" },
+    "levels": {
+      "type": "object",
+      "description": "The same article written for each age band. At least one band is required.",
+      "minProperties": 1,
+      "propertyNames": { "enum": ["4-6", "7-9", "10-12", "13+"] },
+      "additionalProperties": { "$ref": "#/$defs/level" }
+    },
+    "quick_facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["label", "value"],
+        "properties": { "label": { "type": "string" }, "value": { "type": "string" } }
+      }
+    }
+  },
+  "$defs": {
+    "media": {
+      "type": "object",
+      "required": ["path"],
+      "properties": {
+        "path": { "type": "string", "pattern": "^media/" },
+        "alt": { "type": "string", "description": "Required for images, used by screen readers." },
+        "credit": { "type": "string" }
+      }
+    },
+    "level": {
+      "type": "object",
+      "required": ["body"],
+      "properties": {
+        "summary": { "type": "string" },
+        "body": {
+          "type": "array",
+          "description": "Ordered content blocks.",
+          "items": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["paragraph", "heading", "image", "audio", "video", "list", "did_you_know"] },
+              "text": { "type": "string" },
+              "items": { "type": "array", "items": { "type": "string" } },
+              "media": { "$ref": "#/$defs/media" }
+            }
+          }
+        },
+        "narration": { "$ref": "#/$defs/media" }
+      }
+    }
+  }
+}

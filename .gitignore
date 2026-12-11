@@ -1,0 +1,5 @@
+dist/
+*.e27b
+__pycache__/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,26 @@
+{
+  "id": "lion",
+  "title": "Lion",
+  "category": "mammals",
+  "keywords": ["big cat", "africa", "savanna"],
+  "levels": {
+    "4-6": {
+      "summary": "Lions are big cats that live in groups.",
+      "body": [
+        { "type": "paragraph", "text": "A lion is a big cat. A dad lion has a big fluffy mane." },
+        { "type": "paragraph", "text": "Lions live together in a family called a pride." }
+      ]
+    },
+    "7-9": {
+      "summary": "Lions are the only cats that live in large family groups.",
+      "body": [
+        { "type": "paragraph", "text": "Lions live on the grassy plains of Africa, and a small group lives in the Gir Forest in India. Female lions do most of the hunting, often working together as a team." },
+        { "type": "did_you_know", "text": "A lion's roar can be heard up to 8 kilometres away." }
+      ]
+    }
+  },
+  "quick_facts": [
+    { "label": "Lives in", "value": "Africa and India" },
+    { "label": "Food", "value": "Meat" }
+  ]
+}
