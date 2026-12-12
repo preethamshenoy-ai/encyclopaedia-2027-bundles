@@ -23,6 +23,51 @@ def fail(msg):
     sys.exit(f"error: {msg}")
 
 
+INTERACTION_TYPES = {"explore", "question", "day_night"}
+
+
+def check_interactions(article, where):
+    """Mirror the app's rules for activities so a bad one is caught before release.
+
+    The app rejects the whole bundle if a known activity type is malformed.
+    """
+    for band, level in (article.get("levels") or {}).items():
+        for block in level.get("body") or []:
+            inter = (block or {}).get("interaction")
+            if inter is None:
+                continue
+            at = f"{where} [{band}]"
+            if not isinstance(inter, dict):
+                fail(f"{at}: interaction must be an object")
+            kind = inter.get("type")
+            if kind not in INTERACTION_TYPES:
+                fail(f"{at}: unknown interaction type {kind!r} (expected one of {sorted(INTERACTION_TYPES)})")
+            if block.get("type") != "paragraph" or not str(block.get("text") or "").strip():
+                fail(f"{at}: an interaction needs a paragraph with fallback text")
+            if not str(inter.get("title") or "").strip():
+                fail(f"{at}: an interaction needs a title")
+            choices, correct = inter.get("choices"), inter.get("correct_choice")
+            if kind == "day_night":
+                if choices is not None or correct is not None:
+                    fail(f"{at}: a day_night interaction cannot have choices or a correct answer")
+                continue
+            if not isinstance(choices, list) or not 2 <= len(choices) <= 6:
+                fail(f"{at}: an interaction needs two to six choices")
+            labels = set()
+            for c in choices:
+                if not isinstance(c, dict) or not str(c.get("label") or "").strip() or not str(c.get("feedback") or "").strip():
+                    fail(f"{at}: each choice needs a label and feedback")
+                label = c["label"].strip().lower()
+                if label in labels:
+                    fail(f"{at}: choice labels must be distinct")
+                labels.add(label)
+            if kind == "question":
+                if type(correct) is not int or not 0 <= correct < len(choices):
+                    fail(f"{at}: correct_choice must be the zero-based index of a choice")
+            elif correct is not None:
+                fail(f"{at}: an explore interaction cannot have a correct answer")
+
+
 def check(bundle_dir, manifest):
     for key in ("format_version", "id", "title", "version", "min_app_version", "age_bands", "languages", "articles"):
         if key not in manifest:
@@ -41,21 +86,24 @@ def check(bundle_dir, manifest):
         levels = article.get("levels") or {}
         if not levels or not set(levels) <= BANDS:
             fail(f"{entry['path']}: needs at least one valid age band under 'levels'")
+        check_interactions(article, entry["path"])
 
 
 def pack(bundle_dir, out_path):
     files = sorted(p for p in bundle_dir.rglob("*") if p.is_file())
+    # Check every name first so a bad name never leaves a half written bundle in dist/.
+    for p in files:
+        arc = p.relative_to(bundle_dir).as_posix()
+        if arc != arc.lower():
+            fail(f"paths inside a bundle must be lower case: {arc}")
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for p in files:
-            arc = p.relative_to(bundle_dir).as_posix()
-            if arc != arc.lower():
-                fail(f"paths inside a bundle must be lower case: {arc}")
-            zf.write(p, arc)
+            zf.write(p, p.relative_to(bundle_dir).as_posix())
 
 
 def main():
     if len(sys.argv) != 2:
-        fail(__doc__.strip().splitlines()[2].strip())
+        fail("usage: " + __doc__.strip().splitlines()[3].strip())
     bundle_dir = (REPO / sys.argv[1]).resolve() if not Path(sys.argv[1]).is_absolute() else Path(sys.argv[1])
     manifest = json.loads((bundle_dir / "manifest.json").read_text(encoding="utf-8"))
     check(bundle_dir, manifest)
