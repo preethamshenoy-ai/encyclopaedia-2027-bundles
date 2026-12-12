@@ -59,6 +59,38 @@ Every article declares one or more reading levels so the app can filter content 
 | `10-12`| 10 to 12| Fuller explanations, diagrams                 |
 | `13+`  | 13 and up | Full encyclopaedia depth                   |
 
+## Activities
+
+A `paragraph` block can carry an optional `interaction`, an offline activity shown under the paragraph. Three types exist:
+
+| Type | What the reader does | Fields |
+|------|----------------------|--------|
+| `explore` | Picks options to reveal explanations | `title`, `choices` (2 to 6, each with `label` and `feedback`) |
+| `question` | Answers a knowledge check, can retry or reveal the answer | `title`, `choices`, `correct_choice` (zero based index) |
+| `day_night` | Turns Earth to move a spot from day to night | `title` only |
+
+```json
+{
+  "type": "paragraph",
+  "text": "What lights up your spot in the daytime?",
+  "interaction": {
+    "type": "question",
+    "title": "Find the light",
+    "choices": [
+      { "label": "The Moon", "feedback": "The Moon shines by reflecting light from the Sun." },
+      { "label": "The Sun", "feedback": "Our Sun is the star that lights up our day." }
+    ],
+    "correct_choice": 1
+  }
+}
+```
+
+Rules:
+
+* Always keep useful plain `text` in the paragraph. Read to me uses it, and an app version that does not know an activity type shows only the paragraph.
+* Choice labels must be distinct (ignoring case and surrounding spaces) and every choice needs feedback.
+* `tools/pack_bundle.py` checks activities with the same rules as the app. A malformed activity of a known type makes the app refuse the whole bundle, so always pack with the tool.
+
 ## Publishing a new bundle version
 
 ```

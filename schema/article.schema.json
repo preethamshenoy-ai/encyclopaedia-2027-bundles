@@ -52,11 +52,74 @@
               "type": { "enum": ["paragraph", "heading", "image", "audio", "video", "list", "did_you_know"] },
               "text": { "type": "string" },
               "items": { "type": "array", "items": { "type": "string" } },
-              "media": { "$ref": "#/$defs/media" }
+              "media": { "$ref": "#/$defs/media" },
+              "interaction": {
+                "description": "An optional activity. Readers without activity support display the paragraph text.",
+                "anyOf": [{ "$ref": "#/$defs/interaction" }, { "type": "null" }]
+              }
+            },
+            "if": {
+              "required": ["interaction"],
+              "properties": { "interaction": { "type": "object" } }
+            },
+            "then": {
+              "required": ["text"],
+              "properties": { "type": { "const": "paragraph" }, "text": { "$ref": "#/$defs/nonblank" } }
             }
           }
         },
         "narration": { "$ref": "#/$defs/media" }
+      }
+    },
+    "nonblank": { "type": "string", "pattern": "\\S" },
+    "interaction": {
+      "type": "object",
+      "required": ["type", "title"],
+      "properties": {
+        "type": { "enum": ["explore", "question", "day_night"] },
+        "title": { "$ref": "#/$defs/nonblank" }
+      },
+      "oneOf": [
+        {
+          "required": ["choices"],
+          "properties": {
+            "type": { "const": "explore" },
+            "choices": { "$ref": "#/$defs/choices" },
+            "correct_choice": { "type": "null" }
+          }
+        },
+        {
+          "required": ["choices", "correct_choice"],
+          "properties": {
+            "type": { "const": "question" },
+            "choices": { "$ref": "#/$defs/choices" },
+            "correct_choice": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5,
+              "description": "The zero-based index of the correct choice in choices."
+            }
+          }
+        },
+        {
+          "properties": {
+            "type": { "const": "day_night" },
+            "choices": { "type": "null" },
+            "correct_choice": { "type": "null" }
+          }
+        }
+      ]
+    },
+    "choices": {
+      "type": "array",
+      "description": "Two to six choices with distinct labels, ignoring case and surrounding whitespace.",
+      "minItems": 2,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "required": ["label", "feedback"],
+        "properties": { "label": { "$ref": "#/$defs/nonblank" }, "feedback": { "$ref": "#/$defs/nonblank" } }
       }
     }
   }
