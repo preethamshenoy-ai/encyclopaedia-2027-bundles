@@ -99,7 +99,25 @@
               "maximum": 5,
               "description": "The zero-based index of the correct choice in choices."
             }
-          }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "correct_choice": { "minimum": 2 } } },
+              "then": { "properties": { "choices": { "minItems": 3 } } }
+            },
+            {
+              "if": { "properties": { "correct_choice": { "minimum": 3 } } },
+              "then": { "properties": { "choices": { "minItems": 4 } } }
+            },
+            {
+              "if": { "properties": { "correct_choice": { "minimum": 4 } } },
+              "then": { "properties": { "choices": { "minItems": 5 } } }
+            },
+            {
+              "if": { "properties": { "correct_choice": { "minimum": 5 } } },
+              "then": { "properties": { "choices": { "minItems": 6 } } }
+            }
+          ]
         },
         {
           "properties": {
@@ -112,7 +130,7 @@
     },
     "choices": {
       "type": "array",
-      "description": "Two to six choices with distinct labels, ignoring case and surrounding whitespace.",
+      "description": "Two to six choices. The packer and app require distinct labels after ignoring case and surrounding whitespace.",
       "minItems": 2,
       "maxItems": 6,
       "uniqueItems": true,
